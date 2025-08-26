@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Relining Calculator</title>
+<meta name="theme-color" content="#001a5c">
+
+<style>
+  :root{
+    /* Brand */
+    --brand-700:#001a5c; /* primary dark */
+    --brand-600:#003978; /* primary */
+    --accent:#dddd3a;    /* accent */
+    /* UI */
+    --bg: #0c1020;
+    --panel: #0f1530;
+    --text: #eef2ff;
+    --muted:#9aa4bd;
+    --field:#0a1228;
+    --ok:#34c759;
+    --warn:#ffb020;
+    --err:#ff4d4f;
+    --radius:16px;
+    --shadow: 0 8px 28px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.25);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+    color:var(--text);
+    background:
+      radial-gradient(1200px 600px at 20% -10%, rgba(0,57,120,.35), transparent 60%),
+      radial-gradient(1000px 500px at 110% 10%, rgba(0,26,92,.45), transparent 60%),
+      linear-gradient(#060912, #0b1022 60%, #0a0f1f);
+    -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  header{
+    position:sticky; top:0; z-index:10;
+    background:linear-gradient(180deg, rgba(0,26,92,.92), rgba(0,26,92,.8));
+    border-bottom:1px solid rgba(255,255,255,.08);
+    box-shadow:0 2px 10px rgba(0,0,0,.25);
+  }
+  .wrap{max-width:940px; margin:0 auto; padding:16px}
+  .title{display:flex; align-items:center; gap:12px}
+  .logo{
+    width:42px; height:42px; border-radius:12px; display:grid; place-items:center;
+    font-weight:800; letter-spacing:.5px; color:#000;
+    background: conic-gradient(from 210deg, var(--accent), #fff176, var(--accent));
+    box-shadow: var(--shadow);
+  }
+  h1{font-size:18px; margin:0}
+  .sub{font-size:12px; color:#d2dcff}
+
+  .card{
+    margin-top:16px; background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.00));
+    border:1px solid rgba(255,255,255,.08); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow);
+  }
+  .grid{display:grid; gap:12px}
+  @media(min-width:740px){ .grid-2{grid-template-columns:1fr 1fr} }
+
+  label{display:block; font-size:12px; color:var(--muted); margin:6px 2px}
+  input, select{
+    width:100%; padding:14px 14px; font-size:16px; color:var(--text);
+    background:var(--field); border:1px solid rgba(255,255,255,.08); border-radius:12px; outline:0;
+  }
+  input:focus, select:focus{border-color:var(--accent); box-shadow:0 0 0 4px rgba(221,221,58,.25)}
+
+  .row{display:flex; gap:10px; align-items:center}
+  .units{
+    display:flex; border:1px solid rgba(255,255,255,.08); border-radius:12px; overflow:hidden;
+    background:var(--field)
+  }
+  .units button{
+    flex:1; padding:10px 12px; font-size:14px; color:var(--text); background:transparent; border:0; cursor:pointer
+  }
+  .units button.active{ background: #11234d; color: var(--accent); font-weight:700 }
+
+  .btns{display:flex; gap:10px; flex-wrap:wrap}
+  .btn{
+    padding:13px 16px; border-radius:12px; border:1px solid rgba(255,255,255,.12);
+    background: #11234d; color:var(--text); font-weight:700; font-size:15px; cursor:pointer
+  }
+  .btn.primary{
+    background: linear-gradient(180deg, var(--brand-600), var(--brand-700));
+    border-color: transparent;
+  }
+  .btn.accent{ background:var(--accent); color:#111 }
+  .btn.ghost{ background:transparent }
+
+  .help{font-size:12px; color:var(--muted); margin-top:6px}
+  .err{ color:var(--err); font-size:13px; margin-top:6px }
+
+  .kpis{display:grid; gap:10px}
+  .kpi{
+    display:flex; justify-content:space-between; align-items:baseline;
+    background:#0a132e; border:1px solid rgba(255,255,255,.08); padding:12px 14px; border-radius:12px
+  }
+  .kpi small{color:var(--muted)} .kpi b{font-size:18px}
+
+  footer{ color:var(--muted); font-size:12px; text-align:center; padding:26px 0 40px }
+  .pill{ display:inline-block; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); margin-left:6px }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="title">
+        <div class="logo">RL</div>
+        <div>
+          <h1>Relining Calculator</h1>
+          <div class="sub">Sleek, simple & reliable — made for phones</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <section class="card">
+      <div class="grid grid-2">
+        <div>
+          <label>Pipe Diameter</label>
+          <div class="row">
+            <input id="diameter" type="number" inputmode="decimal" placeholder="e.g. 100" min="1" step="0.1">
+            <div class="units" role="tablist" aria-label="Diameter units">
+              <button type="button" data-u="mm" class="active">mm</button>
+              <button type="button" data-u="inch">inch</button>
+            </div>
+          </div>
+          <div class="help">Common: 100 mm, 150 mm, 4″, 6″</div>
+        </div>
+
+        <div>
+          <label>Pipe Length</label>
+          <div class="row">
+            <input id="length" type="number" inputmode="decimal" placeholder="e.g. 12" min="0.1" step="0.1">
+            <div class="units" role="tablist" aria-label="Length units">
+              <button type="button" data-u="m" class="active">m</button>
+              <button type="button" data-u="ft">ft</button>
+            </div>
+          </div>
+          <div class="help">Include allowance for overlaps & waste.</div>
+        </div>
+
+        <div>
+          <label>Liner Thickness (mm)</label>
+          <input id="thickness" type="number" inputmode="decimal" placeholder="e.g. 3" min="0.5" step="0.1">
+          <div class="help">Dry liner wall thickness used for resin calc.</div>
+        </div>
+
+        <div>
+          <label>Pipe Material</label>
+          <select id="material">
+            <option value="PVC">PVC</option>
+            <option value="Clay">Clay</option>
+            <option value="Concrete">Concrete</option>
+            <option value="CastIron">Cast Iron</option>
+            <option value="Unknown">Unknown</option>
+          </select>
+          <div class="help">Adjusts shrinkage & cure guidance.</div>
+        </div>
+
+        <div>
+          <label>Resin System</label>
+          <select id="resin">
+            <option value="EpoxyStd">Epoxy — Standard</option>
+            <option value="EpoxyFast">Epoxy — Fast</option>
+            <option value="VinylEster">Vinyl Ester</option>
+            <option value="Polyester">Polyester</option>
+          </select>
+          <div class="help">Swap these for your exact products later.</div>
+        </div>
+
+        <div>
+          <label>Ambient / Mix Temp (°C)</label>
+          <input id="temp" type="number" inputmode="decimal" placeholder="e.g. 20" min="-5" step="0.5">
+          <div class="help">Used to estimate pot life & cure times.</div>
+        </div>
+      </div>
+
+      <div id="err" class="err" style="display:none"></div>
+
+      <div class="btns" style="margin-top:12px">
+        <button class="btn primary" id="calcBtn">Calculate</button>
+        <button class="btn" id="resetBtn">Reset</button>
+        <button class="btn ghost" id="copyBtn">Copy Results</button>
+        <button class="btn ghost" id="shareBtn">Share…</button>
+        <button class="btn accent" id="callBtn">Call Customer Service</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 10px 0; font-size:16px">Results</h2>
+      <div class="kpis" id="results">
+        <div class="kpi"><small>Resin Volume</small><b id="resinVol">—</b></div>
+        <div class="kpi"><small>Resin Mass (A+B)</small><b id="resinMass">—</b></div>
+        <div class="kpi"><small>Recommended Mix Ratio</small><b id="mixRatio">—</b></div>
+        <div class="kpi"><small>Estimated Shrinkage</small><b id="shrink">—</b></div>
+        <div class="kpi"><small>Working Time @ Temp</small><b id="potLife">—</b></div>
+        <div class="kpi"><small>Initial Cure @ Temp</small><b id="cureTime">—</b></div>
+      </div>
+      <div class="help" style="margin-top:8px">
+        Estimates only — always confirm with official TDS and on-site conditions.
+        <span class="pill">β</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary style="cursor:pointer">Data & Formulas (edit later)</summary>
+        <div class="help" style="margin:10px 0 12px">
+          Update the config JSON below with your official values.
+        </div>
+        <pre id="configView" style="white-space:pre-wrap;background:#09142b;padding:12px;border-radius:12px;overflow:auto;max-height:240px"></pre>
+      </details>
+    </section>
+
+  </main>
+
+  <footer>
+    © <span id="year"></span> Relining Calculator • Theme uses #001a5c / #003978 with accent #dddd3a
+  </footer>
+
+<script>
+  // ====== CONFIG — replace with your real data later ======
+  const DATA_CONFIG = {
+    phoneNumber: "+61 2 9999 9999", // TODO: replace with your customer service number
+    density: { // kg per liter (placeholder typical values)
+      EpoxyStd: 1.12, EpoxyFast: 1.10, VinylEster: 1.02, Polyester: 1.03
+    },
+    mixRatio: { // A:B by weight (placeholder)
+      EpoxyStd: "2:1", EpoxyFast: "2:1", VinylEster: "100:1.5", Polyester: "100:2"
+    },
+    shrinkage: { // % total linear shrinkage estimate (placeholder)
+      PVC: 0.2, Clay: 0.3, Concrete: 0.25, CastIron: 0.2, Unknown: 0.25
+    },
+    potLifeCurves: { // minutes vs °C (simple linear interpolation based on two points; replace with TDS)
+      EpoxyStd:  [{t:10, min:45},{t:20, min:30},{t:30, min:18}],
+      EpoxyFast: [{t:10, min:25},{t:20, min:15},{t:30, min:9}],
+      VinylEster:[{t:10, min:35},{t:20, min:22},{t:30, min:14}],
+      Polyester: [{t:10, min:30},{t:20, min:20},{t:30, min:12}]
+    },
+    cureCurves: { // hours vs °C to initial cure (placeholder)
+      EpoxyStd:  [{t:10, hr:24},{t:20, hr:12},{t:30, hr:6}],
+      EpoxyFast: [{t:10, hr:12},{t:20, hr:6},{t:30, hr:3}],
+      VinylEster:[{t:10, hr:16},{t:20, hr:8},{t:30, hr:4}],
+      Polyester: [{t:10, hr:18},{t:20, hr:9},{t:30, hr:4.5}]
+    }
+  };
+
+  // ====== Helpers ======
+  const $ = (id)=>document.getElementById(id);
+  const mmToM = (mm)=> mm/1000;
+  const inchToMm = (inch)=> inch*25.4;
+  const ftToM = (ft)=> ft*0.3048;
+
+  function lerpCurve(curve, tempC, key){
+    // piecewise linear between nearest points
+    const arr=[...curve].sort((a,b)=>a.t-b.t);
+    if (tempC<=arr[0].t) return arr[0][key];
+    if (tempC>=arr[arr.length-1].t) return arr[arr.length-1][key];
+    for (let i=0;i<arr.length-1;i++){
+      const a=arr[i], b=arr[i+1];
+      if (tempC>=a.t && tempC<=b.t){
+        const r=(tempC-a.t)/(b.t-a.t);
+        return a[key] + r*(b[key]-a[key]);
+      }
+    }
+    return arr[0][key];
+  }
+
+  function calc(){
+    const diameterVal = parseFloat($("diameter").value);
+    const lengthVal   = parseFloat($("length").value);
+    const thicknessMm = parseFloat($("thickness").value);
+    const material    = $("material").value;
+    const resinSys    = $("resin").value;
+    const tempC       = parseFloat($("temp").value);
+
+    const dUnit = document.querySelector('[aria-label="Diameter units"] .active')?.dataset.u || "mm";
+    const lUnit = document.querySelector('[aria-label="Length units"] .active')?.dataset.u || "m";
+
+    $("err").style.display="none";
+
+    // Basic validation
+    if ( [diameterVal,lengthVal,thicknessMm,tempC].some(v=>isNaN(v) || v<=0) ){
+      $("err").textContent = "Please enter valid positive values for diameter, length, thickness and temperature.";
+      $("err").style.display="block";
+      return null;
+    }
+
+    // Normalize to meters
+    const D_mm = dUnit==="mm" ? diameterVal : inchToMm(diameterVal);
+    const L_m  = lUnit==="m" ? lengthVal : ftToM(lengthVal);
+    const t_m  = mmToM(thicknessMm);
+
+    // === Geometry approximation ===
+    // Resin volume ~ liner wall volume ≈ annulus area * length
+    // Annulus area A ≈ π * (R^2 - (R - t)^2) = π * (2 R t - t^2) ≈ 2π R t  (for small t)
+    const R_m = (D_mm/1000)/2;
+    const annulusArea_m2 = Math.max( Math.PI * (2*R_m*t_m - t_m*t_m), 0 );
+    const resinVol_m3 = annulusArea_m2 * L_m; // m³
+    const resinVol_L  = resinVol_m3 * 1000;   // liters
+
+    // Mass using density
+    const density = DATA_CONFIG.density[resinSys] ?? 1.1;
+    const resinMass_kg = resinVol_L * density; // kg (A+B)
+
+    // Mix ratio & split
+    const mix = DATA_CONFIG.mixRatio[resinSys] || "—";
+    // Shrinkage (linear %) — placeholder by material
+    const shrinkPct = DATA_CONFIG.shrinkage[material] ?? 0.25;
+
+    // Time estimates from curves
+    const potMin = lerpCurve(DATA_CONFIG.potLifeCurves[resinSys], tempC, "min");
+    const cureHr = lerpCurve(DATA_CONFIG.cureCurves[resinSys], tempC, "hr");
+
+    // Display
+    $("resinVol").textContent  = `${resinVol_L.toFixed(2)} L`;
+    $("resinMass").textContent = `${resinMass_kg.toFixed(2)} kg (total)`;
+    $("mixRatio").textContent  = mix;
+    $("shrink").textContent    = `${shrinkPct.toFixed(2)} % (est.)`;
+    $("potLife").textContent   = `${potMin.toFixed(0)} min (est.)`;
+    $("cureTime").textContent  = `${cureHr.toFixed(1)} hr (est.)`;
+
+    const payload = {
+      inputs:{ diameter:D_mm, length_m:L_m, thickness_mm:thicknessMm, material, resin:resinSys, tempC },
+      outputs:{
+        resinVolume_L: +resinVol_L.toFixed(3),
+        resinMass_kg:  +resinMass_kg.toFixed(3),
+        mixRatio: mix,
+        shrink_pct: +shrinkPct.toFixed(3),
+        pot_life_min: +potMin.toFixed(1),
+        cure_time_hr: +cureHr.toFixed(2)
+      }
+    };
+    return payload;
+  }
+
+  // ====== UI wiring ======
+  const year = new Date().getFullYear(); $("year").textContent = year;
+
+  // Units toggles
+  document.querySelectorAll(".units").forEach(u=>{
+    u.addEventListener("click", (e)=>{
+      const btn = e.target.closest("button"); if(!btn) return;
+      u.querySelectorAll("button").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      saveInputs();
+    });
+  });
+
+  function saveInputs(){
+    const data = {
+      diameter: $("diameter").value,
+      length: $("length").value,
+      thickness: $("thickness").value,
+      material: $("material").value,
+      resin: $("resin").value,
+      temp: $("temp").value,
+      du: document.querySelector('[aria-label="Diameter units"] .active')?.dataset.u || "mm",
+      lu: document.querySelector('[aria-label="Length units"] .active')?.dataset.u || "m"
+    };
+    localStorage.setItem("rl_inputs", JSON.stringify(data));
+  }
+  function loadInputs(){
+    const raw = localStorage.getItem("rl_inputs");
+    if(!raw) return;
+    try{
+      const d = JSON.parse(raw);
+      $("diameter").value = d.diameter ?? "";
+      $("length").value = d.length ?? "";
+      $("thickness").value = d.thickness ?? "";
+      $("material").value = d.material ?? "PVC";
+      $("resin").value = d.resin ?? "EpoxyStd";
+      $("temp").value = d.temp ?? "20";
+      document.querySelectorAll('[aria-label="Diameter units"] button').forEach(b=>b.classList.toggle("active", b.dataset.u===d.du));
+      document.querySelectorAll('[aria-label="Length units"] button').forEach(b=>b.classList.toggle("active", b.dataset.u===d.lu));
+    }catch{}
+  }
+  ["diameter","length","thickness","material","resin","temp"].forEach(id=>{
+    $(id).addEventListener("input", saveInputs);
+    $(id).addEventListener("change", saveInputs);
+  });
+
+  $("calcBtn").addEventListener("click", ()=>{
+    const out = calc();
+    if(out){ localStorage.setItem("rl_lastResult", JSON.stringify(out)); }
+  });
+
+  $("resetBtn").addEventListener("click", ()=>{
+    ["diameter","length","thickness","temp"].forEach(id=>$(id).value="");
+    $("material").value="PVC"; $("resin").value="EpoxyStd";
+    document.querySelectorAll('[aria-label="Diameter units"] button').forEach(b=>b.classList.toggle("active", b.dataset.u==="mm"));
+    document.querySelectorAll('[aria-label="Length units"] button').forEach(b=>b.classList.toggle("active", b.dataset.u==="m"));
+    $("resinVol").textContent="—"; $("resinMass").textContent="—"; $("mixRatio").textContent="—";
+    $("shrink").textContent="—"; $("potLife").textContent="—"; $("cureTime").textContent="—";
+    $("err").style.display="none";
+    localStorage.removeItem("rl_inputs");
+  });
+
+  $("copyBtn").addEventListener("click", ()=>{
+    const out = calc(); if(!out) return;
+    const t = out.outputs;
+    const lines = [
+      "Relining Calculator — Results",
+      `Pipe: ${$("diameter").value} ${document.querySelector('[aria-label="Diameter units"] .active').textContent} × ${$("length").value} ${document.querySelector('[aria-label="Length units"] .active').textContent}`,
+      `Liner thickness: ${$("thickness").value} mm, Material: ${$("material").value}, Resin: ${$("resin").value}`,
+      `Temp: ${$("temp").value} °C`,
+      `Resin volume: ${t.resinVolume_L} L`,
+      `Resin mass (A+B): ${t.resinMass_kg} kg`,
+      `Mix ratio: ${t.mixRatio}`,
+      `Shrinkage: ${t.shrink_pct}%`,
+      `Working time: ${t.pot_life_min} min`,
+      `Initial cure: ${t.cure_time_hr} hr`
+    ].join("\n");
+    navigator.clipboard.writeText(lines).catch(()=>{});
+  });
+
+  $("shareBtn").addEventListener("click", async ()=>{
+    const out = calc(); if(!out) return;
+    const t = out.outputs;
+    const text = `Relining Calculator — Resin ${t.resinVolume_L} L (${t.resinMass_kg} kg), mix ${t.mixRatio}. Shrink ${t.shrink_pct}%. Pot life ${t.pot_life_min} min, cure ${t.cure_time_hr} hr @ ${$("temp").value}°C.`;
+    if(navigator.share){
+      try{ await navigator.share({title:"Relining Result", text}); }catch(_){}
+    }else{
+      navigator.clipboard.writeText(text);
+      alert("Result copied to clipboard.");
+    }
+  });
+
+  // Tap-to-call
+  $("callBtn").addEventListener("click", ()=>{
+    const number = DATA_CONFIG.phoneNumber || "+61000000000";
+    window.location.href = `tel:${number.replace(/\s+/g,'')}`;
+  });
+
+  // Show config
+  const cfgView = $("configView");
+  cfgView.textContent = JSON.stringify(DATA_CONFIG, null, 2);
+
+  // Prefill defaults
+  loadInputs();
+  if(!$("temp").value) $("temp").value = "20";
+</script>
+</body>
+</html>
